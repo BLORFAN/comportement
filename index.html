@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Engagement de comportement – 1ère STI2D</title>
+
+<style>
+@page{size:A4;margin:12mm;}
+
+body{
+    font-family:Arial, sans-serif;
+    background:#f4f6f8;
+    padding:10px;
+}
+
+.container{
+    max-width:1000px;
+    background:white;
+    margin:auto;
+    padding:20px;
+    border-radius:10px;
+}
+
+h1,h2{text-align:center;margin:4px 0;}
+h1{font-size:20px;}
+h2{font-size:16px;}
+
+select,button,input[type=password]{
+    width:100%;
+    padding:8px;
+    margin-top:6px;
+    font-size:14px;
+}
+
+.rule{
+    margin:4px 0;
+    padding:5px;
+    background:#eef2f3;
+    border-radius:5px;
+    font-size:13px;
+}
+
+.rule small{
+    display:block;
+    font-size:11px;
+    color:#444;
+    margin-left:22px;
+}
+
+.rule input{
+    transform:scale(1.1);
+    margin-right:6px;
+}
+
+canvas{
+    border:2px solid black;
+    margin-top:6px;
+}
+
+.footer{
+    text-align:center;
+    margin-top:10px;
+    font-weight:bold;
+    font-size:12px;
+    color:#555;
+}
+
+.mode-prof{
+    display:none;
+    background:#fdebd0;
+    padding:6px;
+    margin-top:6px;
+    text-align:center;
+    font-weight:bold;
+    font-size:13px;
+}
+
+.print-area{
+    display:none;
+    font-size:12px;
+}
+
+@media print{
+    body *{visibility:hidden;}
+    .print-area,.print-area *{visibility:visible;}
+    .print-area{
+        display:block;
+        position:absolute;
+        left:0;top:0;
+        width:100%;
+        height:100%;
+        overflow:hidden;
+        page-break-inside:avoid;
+        break-inside:avoid;
+    }
+    p{margin:3px 0;}
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h1>📘 Engagement de comportement</h1>
+<h2>Classe : 1ère STI2D</h2>
+
+<input type="password" id="codeProf" placeholder="Code professeur">
+<button onclick="activerProf()">🔐 Mode professeur</button>
+<div id="profInfo" class="mode-prof">MODE PROFESSEUR ACTIVÉ</div>
+
+<hr>
+
+<label><strong>Nom de l’élève :</strong></label>
+<select id="eleve">
+<option value="">-- Choisir un élève --</option>
+<option>ARFAOUI Adam</option>
+<option>BEN_AMAR Rayan</option>
+<option>BOUSLAH Iness</option>
+<option>CAMPAGNE Simon</option>
+<option>EBERLE Marie</option>
+<option>HANOTAUX Jean</option>
+<option>HUMILIER Etienne</option>
+<option>LEHN Axel</option>
+<option>LICHOLETOV Michael</option>
+<option>NOTTALE Louis</option>
+<option>OBERLE Alexandre</option>
+<option>TRENDEL Paul</option>
+</select>
+
+<h3>Consignes à accepter</h3>
+
+<div class="rule"><input type="checkbox" id="c1"> Respect des personnes
+<small>Langage correct, respect du professeur et des camarades.</small></div>
+
+<div class="rule"><input type="checkbox" id="c2"> Comportement en classe
+<small>Attitude calme et respectueuse favorisant le travail.</small></div>
+
+<div class="rule"><input type="checkbox" id="c3"> Prise de parole
+<small>Lever la main et respecter la parole des autres.</small></div>
+
+<div class="rule"><input type="checkbox" id="c4"> Travail et implication
+<small>Participation active et travail sérieux.</small></div>
+
+<div class="rule"><input type="checkbox" id="c5"> Respect du matériel
+<small>Utilisation soigneuse du matériel pédagogique.</small></div>
+
+<div class="rule"><input type="checkbox" id="c6"> Téléphone interdit sans autorisation
+<small>Aucun usage sans accord du professeur.</small></div>
+
+<div class="rule"><input type="checkbox" id="c7"> Respect des consignes de sécurité
+<small>Application stricte des règles, surtout en TP.</small></div>
+
+<div class="rule"><input type="checkbox" id="c8"> Autorisation de filmer dans la classe
+<small>Uniquement à des fins pédagogiques et avec autorisation.</small></div>
+
+<h3>✍️ Signature de l’élève</h3>
+<canvas id="signature" width="430" height="85"></canvas>
+
+<button onclick="enregistrer()">💾 Enregistrer</button>
+<button onclick="imprimerA4()" id="btnPrint" disabled>
+🖨️ Générer la fiche A4 à imprimer
+</button>
+
+<div class="footer">
+M. BLORFAN – M. WEIL – M. OZOG
+</div>
+</div>
+
+<!-- ================= PAGE A4 IMPRIMÉE ================= -->
+<div class="print-area">
+
+<h1>Engagement écrit de comportement – 1ère STI2D</h1>
+
+<p><strong>Nom de l’élève :</strong> <span id="pNom"></span></p>
+<p><strong>Date et heure :</strong> <span id="pDate"></span></p>
+
+<hr>
+
+<div id="pConsignes"></div>
+
+<p style="margin-top:10px">
+Signature de l’élève :<br>
+<img id="pSignature" style="border:1px solid black;width:210px;height:65px"><br><br>
+Enseignants : M. BLORFAN – M. WEIL – M. OZOG
+</p>
+
+</div>
+
+<script>
+let modeProf=false;
+
+function activerProf(){
+    if(codeProf.value==="28112004"){
+        modeProf=true;
+        btnPrint.disabled=false;
+        profInfo.style.display="block";
+    }else alert("Code incorrect");
+}
+
+/* Signature */
+const canvas=document.getElementById("signature");
+const ctx=canvas.getContext("2d");
+ctx.strokeStyle="black"; ctx.lineWidth=2;
+let draw=false;
+
+canvas.onmousedown=()=>draw=true;
+canvas.onmouseup=()=>{draw=false;ctx.beginPath();}
+canvas.onmousemove=e=>{
+    if(!draw)return;
+    ctx.lineTo(e.offsetX,e.offsetY);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(e.offsetX,e.offsetY);
+};
+
+function enregistrer(){
+    if(!eleve.value){alert("Sélectionnez un élève");return;}
+    localStorage.setItem("engagement_"+eleve.value, JSON.stringify({
+        consignes:[c1.checked,c2.checked,c3.checked,c4.checked,c5.checked,c6.checked,c7.checked,c8.checked],
+        signature:canvas.toDataURL()
+    }));
+}
+
+function imprimerA4(){
+    const d=JSON.parse(localStorage.getItem("engagement_"+eleve.value));
+    if(!d){alert("Aucune donnée");return;}
+
+    pNom.innerText=eleve.value;
+    pDate.innerText=new Date().toLocaleString("fr-FR");
+
+    const labels=[
+        "Respect des personnes – langage correct et respect mutuel.",
+        "Comportement en classe – attitude calme et sérieuse.",
+        "Prise de parole – respect du tour de parole.",
+        "Travail et implication – participation active.",
+        "Respect du matériel – soin et responsabilité.",
+        "Téléphone interdit sans autorisation.",
+        "Respect des consignes de sécurité.",
+        "Autorisation de filmer dans la classe"
+    ];
+
+    pConsignes.innerHTML="";
+    labels.forEach((l,i)=>{
+        if(i===7){
+            pConsignes.innerHTML+=
+            `<p><strong>${l} :</strong> ${
+                d.consignes[i]
+                ? "L’élève déclare avoir accepté."
+                : "L’élève déclare ne pas avoir accepté."
+            }</p>`;
+        }else{
+            pConsignes.innerHTML+=
+            `<p><strong>${l} :</strong> ${
+                d.consignes[i]
+                ? "L’élève déclare avoir accepté cette consigne."
+                : "L’élève déclare ne pas avoir accepté cette consigne."
+            }</p>`;
+        }
+    });
+
+    pSignature.src=d.signature;
+    window.print();
+}
+</script>
+
+</body>
+</html>
